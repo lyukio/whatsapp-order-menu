@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#c8341f">
+  <title>Cardápio online · Pizzaria</title>
+  <meta name="description" content="Faça seu pedido online e envie direto pelo WhatsApp da pizzaria.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="demo-banner" id="demo-banner" hidden>
+    <strong>Protótipo</strong> · cardápio e pizzaria fictícios. O pedido vira uma mensagem de WhatsApp.
+  </div>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo" aria-hidden="true">🍕</div>
+      <div>
+        <h1 id="nome-pizzaria">Pizzaria</h1>
+        <p class="slogan" id="slogan"></p>
+      </div>
+    </div>
+    <div class="hero-info">
+      <span class="chip" id="status-aberto"></span>
+      <span class="chip chip-light" id="info-entrega"></span>
+      <span class="chip chip-light" id="info-minimo"></span>
+    </div>
+  </header>
+
+  <nav class="cat-nav" aria-label="Categorias">
+    <div class="cat-nav-inner" id="cat-nav"></div>
+  </nav>
+
+  <main class="container" id="conteudo">
+    <section id="sec-pizzas" class="secao">
+      <h2>Pizzas</h2>
+      <button class="monte-card" type="button" data-action="abrir-montador">
+        <span class="monte-emoji" aria-hidden="true">🍕</span>
+        <span>
+          <strong>Monte sua pizza</strong>
+          <small id="monte-sub">Escolha o tamanho e até 3 sabores</small>
+        </span>
+        <span class="monte-seta" aria-hidden="true">›</span>
+      </button>
+      <ul class="lista" id="lista-sabores"></ul>
+    </section>
+    <div id="secoes-produtos"></div>
+    <p class="rodape">Pedido enviado pelo WhatsApp · pagamento na entrega ou retirada</p>
+  </main>
+
+  <button class="sacola-bar" id="sacola-bar" type="button" data-action="abrir-sacola" hidden>
+    <span class="sacola-qtd" id="sacola-qtd">0</span>
+    <span>Ver sacola</span>
+    <strong id="sacola-total">R$ 0,00</strong>
+  </button>
+
+  <!-- Montador de pizza -->
+  <dialog class="sheet" id="dlg-pizza" aria-labelledby="pz-titulo">
+    <header class="sheet-head">
+      <h2 id="pz-titulo">Monte sua pizza</h2>
+      <button class="icon-btn" type="button" data-action="fechar" aria-label="Fechar">✕</button>
+    </header>
+    <div class="sheet-body">
+      <div class="pz-preview">
+        <div id="pz-svg"></div>
+        <div id="pz-resumo" class="pz-resumo"></div>
+      </div>
+
+      <h3 class="passo"><span>1</span> Tamanho</h3>
+      <div class="opcoes-grid" id="pz-tamanhos"></div>
+
+      <h3 class="passo"><span>2</span> Sabores <small id="pz-limite"></small></h3>
+      <input class="busca" id="pz-busca" type="search" placeholder="Buscar sabor…" autocomplete="off">
+      <ul class="lista lista-compacta" id="pz-sabores"></ul>
+
+      <h3 class="passo"><span>3</span> Borda</h3>
+      <div class="opcoes-lista" id="pz-bordas"></div>
+
+      <h3 class="passo"><span>4</span> Adicionais <small>opcional</small></h3>
+      <div class="opcoes-lista" id="pz-extras"></div>
+
+      <h3 class="passo"><span>5</span> Observação <small>opcional</small></h3>
+      <textarea id="pz-obs" rows="2" maxlength="300" placeholder="Ex.: sem cebola, bem assada…"></textarea>
+    </div>
+    <footer class="sheet-foot">
+      <div class="stepper" id="pz-qtd"></div>
+      <button class="btn btn-primary btn-grow" type="button" id="pz-adicionar" data-action="adicionar-pizza">Adicionar</button>
+    </footer>
+  </dialog>
+
+  <!-- Sacola -->
+  <dialog class="sheet" id="dlg-sacola" aria-labelledby="sacola-titulo">
+    <header class="sheet-head">
+      <h2 id="sacola-titulo">Sua sacola</h2>
+      <button class="icon-btn" type="button" data-action="fechar" aria-label="Fechar">✕</button>
+    </header>
+    <div class="sheet-body" id="sacola-body"></div>
+    <footer class="sheet-foot sheet-foot-col" id="sacola-foot"></footer>
+  </dialog>
+
+  <!-- Finalizar -->
+  <dialog class="sheet" id="dlg-checkout" aria-labelledby="ck-titulo">
+    <header class="sheet-head">
+      <button class="icon-btn" type="button" data-action="voltar-sacola" aria-label="Voltar para a sacola">‹</button>
+      <h2 id="ck-titulo">Finalizar pedido</h2>
+      <button class="icon-btn" type="button" data-action="fechar" aria-label="Fechar">✕</button>
+    </header>
+    <form class="sheet-body" id="form-checkout" novalidate>
+      <div class="segmented" role="radiogroup" aria-label="Tipo de pedido">
+        <label><input type="radio" name="tipo" value="delivery" checked><span>🛵 Entrega</span></label>
+        <label><input type="radio" name="tipo" value="counter"><span>🏪 Retirar no local</span></label>
+      </div>
+
+      <fieldset>
+        <legend>Seus dados</legend>
+        <label class="campo">Nome
+          <input name="nome" autocomplete="name" maxlength="120" required>
+        </label>
+        <label class="campo">WhatsApp / telefone
+          <input name="telefone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="(11) 98765-4321" required>
+        </label>
+      </fieldset>
+
+      <fieldset id="bloco-endereco">
+        <legend>Endereço de entrega</legend>
+        <label class="campo">Bairro
+          <select name="bairro" required></select>
+        </label>
+        <div class="linha">
+          <label class="campo campo-grow">Rua
+            <input name="rua" autocomplete="address-line1" maxlength="160" required>
+          </label>
+          <label class="campo campo-num">Número
+            <input name="numero" inputmode="numeric" maxlength="10" required>
+          </label>
+        </div>
+        <label class="campo">Complemento <small>opcional</small>
+          <input name="complemento" maxlength="80" placeholder="Apto, bloco…">
+        </label>
+        <label class="campo">Ponto de referência <small>opcional</small>
+          <input name="referencia" maxlength="120">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pagamento <small>na entrega ou retirada</small></legend>
+        <div class="chips-radio">
+          <label><input type="radio" name="pagamento" value="pix" checked><span>Pix</span></label>
+          <label><input type="radio" name="pagamento" value="cash"><span>Dinheiro</span></label>
+          <label><input type="radio" name="pagamento" value="credit_card"><span>Crédito</span></label>
+          <label><input type="radio" name="pagamento" value="debit_card"><span>Débito</span></label>
+        </div>
+        <label class="campo" id="bloco-troco" hidden>Troco para quanto? <small>deixe vazio se não precisar</small>
+          <input name="troco" inputmode="decimal" placeholder="Ex.: 100">
+        </label>
+      </fieldset>
+
+      <label class="campo">Observações do pedido <small>opcional</small>
+        <textarea name="obs" rows="2" maxlength="300" placeholder="Ex.: interfone quebrado, ligar ao chegar"></textarea>
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="lembrar" checked> Lembrar meus dados neste aparelho
+      </label>
+
+      <div class="totais" id="ck-totais"></div>
+    </form>
+    <footer class="sheet-foot">
+      <button class="btn btn-whats btn-grow" type="submit" form="form-checkout">Revisar e enviar pelo WhatsApp</button>
+    </footer>
+  </dialog>
+
+  <!-- Revisão / enviado -->
+  <dialog class="sheet" id="dlg-envio" aria-labelledby="envio-titulo">
+    <header class="sheet-head">
+      <button class="icon-btn" type="button" data-action="voltar-checkout" aria-label="Voltar" id="envio-voltar">‹</button>
+      <h2 id="envio-titulo">Confira seu pedido</h2>
+      <button class="icon-btn" type="button" data-action="fechar" aria-label="Fechar">✕</button>
+    </header>
+    <div class="sheet-body" id="envio-body"></div>
+    <footer class="sheet-foot sheet-foot-col" id="envio-foot"></footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/cardapio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
